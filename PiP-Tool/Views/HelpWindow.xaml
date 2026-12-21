@@ -1,0 +1,24 @@
+<Window x:Class="PiP_Tool.Views.HelpWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="{DynamicResource HelpWindowTitle}"
+        Width="520"
+        SizeToContent="Height"
+        WindowStyle="ToolWindow"
+        ResizeMode="NoResize"
+        Topmost="True"
+        ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner"
+        Background="{StaticResource Background}"
+        Foreground="{StaticResource TextColor}">
+
+    <StackPanel Margin="16,12,16,16">
+        <TextBlock Text="{DynamicResource HelpLine1}" FontWeight="Bold" Margin="0,0,0,10" />
+        <TextBlock Text="{DynamicResource HelpLine2}" Margin="0,0,0,6" TextWrapping="Wrap" />
+        <TextBlock Text="{DynamicResource HelpLine3}" Margin="0,0,0,6" TextWrapping="Wrap" />
+        <TextBlock Text="{DynamicResource HelpLine4}" Margin="0,0,0,6" TextWrapping="Wrap" />
+        <TextBlock Text="{DynamicResource HelpLine5}" Margin="0,0,0,6" TextWrapping="Wrap" />
+        <TextBlock Text="{DynamicResource HelpLine6}" Margin="0,0,0,6" TextWrapping="Wrap" />
+        <TextBlock Text="{DynamicResource HelpLine7}" Margin="0,0,0,0" TextWrapping="Wrap" />
+    </StackPanel>
+</Window>

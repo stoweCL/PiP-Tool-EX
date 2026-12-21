@@ -1,0 +1,529 @@
+﻿<Window
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:i="http://schemas.microsoft.com/expression/2010/interactivity"
+    xmlns:viewModels="clr-namespace:PiP_Tool.ViewModels" x:Class="PiP_Tool.Views.MainWindow"
+    mc:Ignorable="d"
+    Title="PiP-Tool-EX"
+    Topmost="{Binding IsLauncherTopmost, Mode=OneWay}"
+    ShowInTaskbar="True"
+    AllowsTransparency="True"
+    WindowStyle="None"
+    ResizeMode="CanMinimize"
+    Width="560" Height="660"
+    WindowStartupLocation="CenterScreen"
+    Background="Transparent"
+    PreviewMouseWheel="Window_PreviewMouseWheel"
+    PreviewKeyDown="Window_PreviewKeyDown">
+
+    <Window.DataContext>
+        <viewModels:MainViewModel/>
+    </Window.DataContext>
+
+    <i:Interaction.Triggers>
+        <i:EventTrigger EventName="Closing">
+            <i:InvokeCommandAction Command="{Binding ClosingCommand}"/>
+        </i:EventTrigger>
+    </i:Interaction.Triggers>
+
+    <Window.Resources>
+        <!-- launcher button look & feel (window level, overrides the app
+             implicit style inside this window): hand cursor always, brighter
+             tint + emphasized border ring on hover, dark tint while pressed -->
+        <Style TargetType="{x:Type Button}">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Background" Value="#FF3E3E42"/>
+            <Setter Property="BorderBrush" Value="#FF5A5A60"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type Button}">
+                        <Grid>
+                            <Border x:Name="Chrome"
+                                    Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                    CornerRadius="6"
+                                    SnapsToDevicePixels="True"/>
+                            <Border x:Name="HoverTint" Background="#FFFFFFFF" Opacity="0"
+                                    CornerRadius="6" IsHitTestVisible="False"/>
+                            <Border x:Name="PressTint" Background="#FF000000" Opacity="0"
+                                    CornerRadius="6" IsHitTestVisible="False"/>
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"
+                                              RecognizesAccessKey="True"
+                                              Margin="{TemplateBinding Padding}"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="HoverTint" Property="Opacity" Value="0.14"/>
+                                <Setter TargetName="Chrome" Property="BorderThickness" Value="2"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="PressTint" Property="Opacity" Value="0.3"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.45"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- 8方向リサイズ用の透明ハンドルテンプレート -->
+        <ControlTemplate x:Key="ResizeThumbTemplate" TargetType="{x:Type Thumb}">
+            <Rectangle Fill="Transparent"/>
+        </ControlTemplate>
+
+        <!-- スリム・ダーク ScrollBar（ページ送り RepeatButton 付き） -->
+        <Style x:Key="ScrollBarPageButtonStyle" TargetType="{x:Type RepeatButton}">
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="IsTabStop" Value="False"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type RepeatButton}">
+                        <Rectangle Fill="Transparent"/>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style TargetType="{x:Type ScrollBar}">
+            <Setter Property="Width" Value="9"/>
+            <Setter Property="MinWidth" Value="9"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type ScrollBar}">
+                        <Grid Background="Transparent" Margin="2,4,0,4">
+                            <Track x:Name="PART_Track" IsDirectionReversed="True">
+                                <Track.DecreaseRepeatButton>
+                                    <RepeatButton Command="ScrollBar.PageUpCommand"
+                                                  Style="{StaticResource ScrollBarPageButtonStyle}"/>
+                                </Track.DecreaseRepeatButton>
+                                <Track.Thumb>
+                                    <Thumb>
+                                        <Thumb.Template>
+                                            <ControlTemplate TargetType="{x:Type Thumb}">
+                                                <Border x:Name="ThumbRect" Background="#FF4A4A50" CornerRadius="3.5"/>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="ThumbRect" Property="Background" Value="#FF64646C"/>
+                                                    </Trigger>
+                                                    <Trigger Property="IsDragging" Value="True">
+                                                        <Setter TargetName="ThumbRect" Property="Background" Value="#FF80808A"/>
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                    </Thumb>
+                                </Track.Thumb>
+                                <Track.IncreaseRepeatButton>
+                                    <RepeatButton Command="ScrollBar.PageDownCommand"
+                                                  Style="{StaticResource ScrollBarPageButtonStyle}"/>
+                                </Track.IncreaseRepeatButton>
+                            </Track>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <!-- 外側 Grid：リサイズハンドルを ScaleTransform の外に配置し、常に 1:1 の操作感を保つ -->
+    <Grid>
+        <!-- dark rounded launcher card -->
+        <Border x:Name="RootCardBorder" CornerRadius="10" Background="#FF252526" BorderBrush="#FF3F3F46" BorderThickness="1">
+            <Border.LayoutTransform>
+                <ScaleTransform ScaleX="{Binding LauncherScaleFactor}" ScaleY="{Binding LauncherScaleFactor}"/>
+            </Border.LayoutTransform>
+            <Grid Margin="1">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- ================= title bar (drag / scale / pin / minimize / quit) ================= -->
+                <Border Grid.Row="0" Height="44" Background="#FF2D2D30" CornerRadius="9,9,0,0"
+                        Cursor="SizeAll"
+                        MouseLeftButtonDown="TitleBar_MouseLeftButtonDown"
+                        MouseMove="TitleBar_MouseMove"
+                        MouseLeftButtonUp="TitleBar_MouseLeftButtonUp"
+                        LostMouseCapture="TitleBar_LostMouseCapture">
+                    <Border.ContextMenu>
+                        <ContextMenu Opened="TitleBarContextMenu_Opened">
+                            <MenuItem x:Name="TitleBarTopmostMenuItem"
+                                      IsCheckable="True"
+                                      Header="{DynamicResource MenuLauncherTopmost}"
+                                      Click="TitleBarTopmostMenuItem_Click"/>
+                            <Separator/>
+                            <MenuItem x:Name="TitleBarScaleSubMenu" Header="{DynamicResource MenuLauncherScale}">
+                                <MenuItem Header="75%" Tag="75" IsCheckable="True" Click="ScaleMenuItem_Click"/>
+                                <MenuItem Header="85%" Tag="85" IsCheckable="True" Click="ScaleMenuItem_Click"/>
+                                <MenuItem Header="90%" Tag="90" IsCheckable="True" Click="ScaleMenuItem_Click"/>
+                                <MenuItem Header="{DynamicResource Scale100Default}" Tag="100" IsCheckable="True" Click="ScaleMenuItem_Click"/>
+                                <MenuItem Header="110%" Tag="110" IsCheckable="True" Click="ScaleMenuItem_Click"/>
+                                <MenuItem Header="125%" Tag="125" IsCheckable="True" Click="ScaleMenuItem_Click"/>
+                                <MenuItem Header="150%" Tag="150" IsCheckable="True" Click="ScaleMenuItem_Click"/>
+                            </MenuItem>
+                            <MenuItem Header="{DynamicResource MenuLauncherResetSize}" Click="ResetSizeMenuItem_Click"/>
+                            <Separator/>
+                            <MenuItem x:Name="TitleBarLanguageSubMenu" Header="{DynamicResource MenuLanguage}">
+                                <MenuItem Header="{DynamicResource StateLangAuto}" Tag="auto" IsCheckable="True" Click="LanguageMenuItem_Click"/>
+                                <MenuItem Header="{DynamicResource StateLangJa}" Tag="ja" IsCheckable="True" Click="LanguageMenuItem_Click"/>
+                                <MenuItem Header="{DynamicResource StateLangEn}" Tag="en" IsCheckable="True" Click="LanguageMenuItem_Click"/>
+                            </MenuItem>
+                        </ContextMenu>
+                    </Border.ContextMenu>
+                    <Grid>
+                        <TextBlock Text="{DynamicResource LauncherTitle}" Foreground="White"
+                                   FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center"
+                                   Margin="16,0,0,0" IsHitTestVisible="False"/>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right"
+                                    VerticalAlignment="Center" Margin="0,0,8,0">
+                            <Button x:Name="ScaleMenuButton" Height="30" Padding="8,0" Margin="0,0,4,0"
+                                    Click="ScaleMenuButton_Click"
+                                    Background="Transparent" BorderBrush="#FF55555A" BorderThickness="0"
+                                    Foreground="White" Opacity="0.85" FontSize="11" FontWeight="SemiBold"
+                                    Content="{Binding LauncherScaleText}"
+                                    ToolTip="{DynamicResource LauncherScaleTooltip}">
+                                <Button.ContextMenu>
+                                    <ContextMenu x:Name="ScaleButtonContextMenu" Opened="ScaleContextMenu_Opened">
+                                        <MenuItem Header="75%" Tag="75" IsCheckable="True" Click="ScaleMenuItem_Click"/>
+                                        <MenuItem Header="85%" Tag="85" IsCheckable="True" Click="ScaleMenuItem_Click"/>
+                                        <MenuItem Header="90%" Tag="90" IsCheckable="True" Click="ScaleMenuItem_Click"/>
+                                        <MenuItem Header="{DynamicResource Scale100Default}" Tag="100" IsCheckable="True" Click="ScaleMenuItem_Click"/>
+                                        <MenuItem Header="110%" Tag="110" IsCheckable="True" Click="ScaleMenuItem_Click"/>
+                                        <MenuItem Header="125%" Tag="125" IsCheckable="True" Click="ScaleMenuItem_Click"/>
+                                        <MenuItem Header="150%" Tag="150" IsCheckable="True" Click="ScaleMenuItem_Click"/>
+                                        <Separator/>
+                                        <MenuItem Header="{DynamicResource MenuLauncherResetSize}" Click="ResetSizeMenuItem_Click"/>
+                                    </ContextMenu>
+                                </Button.ContextMenu>
+                            </Button>
+                            <Button Width="40" Height="30" Command="{Binding ToggleLauncherTopmostCommand}"
+                                    Background="{Binding LauncherPinBackground}"
+                                    BorderBrush="{Binding LauncherPinBorderBrush}" BorderThickness="0"
+                                    Foreground="White" Opacity="{Binding LauncherPinOpacity}"
+                                    FontFamily="Segoe MDL2 Assets" FontSize="12" Content="{Binding LauncherPinGlyph}"
+                                    ToolTip="{Binding LauncherPinToolTip}"/>
+                        <Button Width="40" Height="30" Margin="4,0,0,0" Click="MinimizeButton_Click"
+                                Background="Transparent" BorderBrush="#FF55555A" BorderThickness="0"
+                                Foreground="White" Opacity="0.8"
+                                FontFamily="Segoe MDL2 Assets" FontSize="10" Content="&#xE921;"
+                                ToolTip="{DynamicResource MinimizeTooltip}"/>
+                        <Button Width="40" Height="30" Margin="4,0,0,0" Command="{Binding QuitCommand}"
+                                Background="#FFC42B1C" BorderBrush="#FFD13438" BorderThickness="0"
+                                Foreground="White"
+                                FontFamily="Segoe MDL2 Assets" FontSize="10" Content="&#xE8BB;"
+                                ToolTip="{DynamicResource Quit}"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- ================= quick actions ================= -->
+            <StackPanel Grid.Row="1" Margin="16,14,16,4">
+
+                <!-- big desktop-region PiP buttons: two stacked full-width rows.
+                     Top (blue accent): single-window routing - the window at the
+                     selection centre is PiP'd through the GPU DWM thumbnail
+                     path. Bottom (dark teal sub-accent): forced screen-composite
+                     capture (multi-window / overlap as seen on screen).
+                     Both keep the app-wide hover emphasis (Background follows
+                     BorderBrush) and a hand cursor -->
+                <StackPanel>
+                    <Button Height="46" Command="{Binding SingleWindowRangePipCommand}"
+                            Background="#FF0078D4" BorderBrush="#FF3B9EFF" BorderThickness="0"
+                            Foreground="White" FontSize="15" FontWeight="Bold" Cursor="Hand"
+                            Content="{DynamicResource ScreenPipSingleButton}"
+                            ToolTip="{DynamicResource SingleWindowButtonTooltip}"/>
+                    <Button Height="46" Margin="0,4,0,0" Command="{Binding CompositeRangePipCommand}"
+                            Background="#FF0E6C75" BorderBrush="#FF45C8D6" BorderThickness="0"
+                            Foreground="White" FontSize="14" FontWeight="Bold" Cursor="Hand"
+                            Content="{DynamicResource ScreenPipCompositeButton}"
+                            ToolTip="{DynamicResource CompositeButtonTooltip}"/>
+                </StackPanel>
+
+                <!-- 録画・スクリーンショット・録画設定バー -->
+                <Grid Margin="0,10,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="1.05*"/>
+                        <ColumnDefinition Width="6"/>
+                        <ColumnDefinition Width="1.5*"/>
+                        <ColumnDefinition Width="6"/>
+                        <ColumnDefinition Width="0.95*"/>
+                        <ColumnDefinition Width="6"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Button Grid.Column="0" Height="36" Command="{Binding ToggleActivePipRecordingCommand}"
+                            Background="{Binding RecordButtonBackground}" BorderBrush="{Binding RecordButtonBorder}" BorderThickness="1"
+                            Foreground="White" FontSize="13" FontWeight="SemiBold"
+                            Content="{Binding RecordButtonText}"
+                            ToolTip="{DynamicResource TooltipLauncherRecord}"/>
+
+                    <Button Grid.Column="2" Height="36" Command="{Binding CaptureActivePipScreenshotCommand}"
+                            Background="#FF3E3E42" BorderBrush="#FF5A5A60" BorderThickness="1"
+                            Foreground="White" FontSize="12"
+                            Content="{DynamicResource LauncherScreenshot}"
+                            ToolTip="{DynamicResource TooltipLauncherScreenshot}"/>
+
+                    <Button Grid.Column="4" Height="36" Command="{Binding OpenRecordingSettingsCommand}"
+                            Background="#FF3E3E42" BorderBrush="#FF5A5A60" BorderThickness="1"
+                            Foreground="White" FontSize="12"
+                            Content="{DynamicResource LauncherRecordingSettings}"
+                            ToolTip="{DynamicResource TooltipLauncherRecSettings}"/>
+
+                    <Button x:Name="OpenFolderMenuButton" Grid.Column="6" Height="36" Padding="12,0"
+                            Click="OpenFolderMenuButton_Click"
+                            Background="#FF3E3E42" BorderBrush="#FF5A5A60" BorderThickness="1"
+                            Foreground="White" FontSize="12"
+                            Content="{DynamicResource LauncherOpenVideosFolder}"
+                            ToolTip="{DynamicResource TooltipLauncherFolders}">
+                        <Button.ContextMenu>
+                            <ContextMenu>
+                                <MenuItem Header="{DynamicResource MenuOpenRecordingFolder}"
+                                          Click="OpenRecordingFolderMenuItem_Click"/>
+                                <MenuItem Header="{DynamicResource MenuOpenScreenshotFolder}"
+                                          Click="OpenScreenshotFolderMenuItem_Click"/>
+                            </ContextMenu>
+                        </Button.ContextMenu>
+                    </Button>
+                </Grid>
+
+                <!-- refresh + search -->
+                <Grid Margin="0,10,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Button Grid.Column="0" Height="40" Padding="20,0" Command="{Binding RefreshWindowsCommand}"
+                            Background="#FF3E3E42" BorderBrush="#FF55555A" BorderThickness="0"
+                            Foreground="White" FontSize="13" Content="{DynamicResource RefreshWindows}"/>
+
+                    <Grid Grid.Column="1" Margin="10,0,0,0">
+                        <TextBox Height="40" VerticalContentAlignment="Center" Padding="12,0" FontSize="13"
+                                 Background="#FF2D2D30" Foreground="White" CaretBrush="White"
+                                 BorderBrush="#FF3F3F46" BorderThickness="1"
+                                 Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"/>
+                        <TextBlock Text="{DynamicResource SearchPlaceholder}" Foreground="#FF6E6E6E"
+                                   FontSize="13" IsHitTestVisible="False" VerticalAlignment="Center"
+                                   Margin="14,0,0,0" Visibility="{Binding SearchPlaceholderVisibility}"/>
+                    </Grid>
+                </Grid>
+            </StackPanel>
+
+            <!-- ================= window list (icon + app name + title + 2 actions) ================= -->
+            <Grid Grid.Row="2" Margin="16,10,16,2">
+                <ListBox x:Name="WindowListBox" ItemsSource="{Binding FilteredWindows}"
+                         Background="Transparent" BorderThickness="0"
+                         HorizontalContentAlignment="Stretch"
+                         ScrollViewer.CanContentScroll="False"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                         ScrollViewer.VerticalScrollBarVisibility="Auto">
+
+                    <ListBox.ItemContainerStyle>
+                        <Style TargetType="{x:Type ListBoxItem}">
+                            <Setter Property="Background" Value="#FF2D2D30"/>
+                            <Setter Property="BorderThickness" Value="0"/>
+                            <Setter Property="Padding" Value="0"/>
+                            <Setter Property="Margin" Value="0,0,0,6"/>
+                            <Setter Property="Focusable" Value="False"/>
+                            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="{x:Type ListBoxItem}">
+                                        <Border x:Name="CardHost" Background="{TemplateBinding Background}"
+                                                CornerRadius="6">
+                                            <ContentPresenter/>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="CardHost" Property="Background" Value="#FF3A3A3E"/>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </ListBox.ItemContainerStyle>
+
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Border Padding="12,9">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <!-- app icon / letter fallback -->
+                                    <Grid Grid.Column="0" Width="30" Height="30" VerticalAlignment="Center" Margin="0,0,10,0">
+                                        <Image Source="{Binding Icon}" Width="28" Height="28" Stretch="Uniform"
+                                               Visibility="{Binding IconVisibility}"/>
+                                        <Border Background="#FF3E3E42" CornerRadius="4" Width="28" Height="28"
+                                                Visibility="{Binding IconFallbackVisibility}">
+                                            <TextBlock Text="{Binding Initial}" Foreground="White" FontSize="13"
+                                                       FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+                                    </Grid>
+
+                                    <!-- app name + window title -->
+                                    <StackPanel Grid.Column="1" MinWidth="0" VerticalAlignment="Center" Margin="0,0,10,0">
+                                        <TextBlock Text="{Binding AppName}" FontSize="11" Foreground="#FF9D9D9D"
+                                                   TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Text="{Binding Title}" FontSize="13" Foreground="White"
+                                                   TextTrimming="CharacterEllipsis" Margin="0,1,0,0"/>
+                                    </StackPanel>
+
+                                    <!-- entire window PiP (immediate) -->
+                                    <Button Grid.Column="2" Height="34" Padding="16,0" VerticalAlignment="Center"
+                                            Background="#FF0078D4" BorderBrush="#FF3B9EFF" BorderThickness="0"
+                                            Foreground="White" FontSize="13"
+                                            Content="{DynamicResource EntireWindowPip}"
+                                            Command="{Binding DataContext.EntireWindowPipCommand, RelativeSource={RelativeSource AncestorType={x:Type Window}}}"
+                                            CommandParameter="{Binding}"/>
+
+                                    <!-- range PiP (opens the selection screen) -->
+                                    <Button Grid.Column="3" Height="34" Padding="16,0" Margin="8,0,0,0" VerticalAlignment="Center"
+                                            Background="#FF3E3E42" BorderBrush="#FF7C7C7C" BorderThickness="0"
+                                            Foreground="White" FontSize="13"
+                                            Content="{DynamicResource RangePip}"
+                                            Command="{Binding DataContext.RangePipCommand, RelativeSource={RelativeSource AncestorType={x:Type Window}}}"
+                                            CommandParameter="{Binding}"/>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+
+                <!-- empty-list hint -->
+                <TextBlock Text="{DynamicResource NoWindowsFound}" Foreground="#FF8A8A8A" FontSize="13"
+                           HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,40,0,0"
+                           IsHitTestVisible="False" Visibility="{Binding ListEmptyVisibility}"/>
+            </Grid>
+
+            <!-- ================= collapsible startup settings ================= -->
+            <StackPanel Grid.Row="3" Margin="16,8,16,14">
+
+                <Button Height="34" Command="{Binding ToggleSettingsSectionCommand}"
+                        Background="#FF2D2D30" BorderBrush="#FF3F3F46" BorderThickness="0"
+                        Foreground="White" FontSize="12">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="{Binding SettingsArrowText}" Margin="0,0,8,0"/>
+                        <TextBlock Text="{DynamicResource SettingsHeader}"/>
+                    </StackPanel>
+                </Button>
+
+                <StackPanel Margin="0,8,0,0" Visibility="{Binding SettingsSectionVisibility}">
+
+                    <Grid Margin="0,0,0,6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="{DynamicResource SettingPinMenu}" Foreground="#FFDDDDDD"
+                                   FontSize="12" VerticalAlignment="Center"/>
+                        <Button Grid.Column="1" Height="32" Padding="16,0" VerticalAlignment="Center"
+                                Background="#FF3E3E42" BorderBrush="#FF7C7C7C" BorderThickness="1"
+                                FontSize="13" ToolTip="{DynamicResource ToggleSettingTooltip}"
+                                Opacity="{Binding PinMenuStateOpacity}" Foreground="{Binding PinMenuStateForeground}"
+                                Content="{Binding PinMenuStateText}"
+                                Command="{Binding TogglePinMenuSettingCommand}"/>
+                    </Grid>
+
+                    <Grid Margin="0,0,0,6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="{DynamicResource SettingTopmost}" Foreground="#FFDDDDDD"
+                                   FontSize="12" VerticalAlignment="Center"/>
+                        <Button Grid.Column="1" Height="32" Padding="16,0" VerticalAlignment="Center"
+                                Background="#FF3E3E42" BorderBrush="#FF7C7C7C" BorderThickness="1"
+                                FontSize="13" ToolTip="{DynamicResource ToggleSettingTooltip}"
+                                Opacity="{Binding TopmostStateOpacity}" Foreground="{Binding TopmostStateForeground}"
+                                Content="{Binding TopmostStateText}"
+                                Command="{Binding ToggleTopmostSettingCommand}"/>
+                    </Grid>
+
+                    <Grid Margin="0,0,0,6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="{DynamicResource SettingMinimizeLauncher}" Foreground="#FFDDDDDD"
+                                   FontSize="12" VerticalAlignment="Center"/>
+                        <Button Grid.Column="1" Height="32" Padding="16,0" VerticalAlignment="Center"
+                                Background="#FF3E3E42" BorderBrush="#FF7C7C7C" BorderThickness="1"
+                                FontSize="13" ToolTip="{DynamicResource ToggleSettingTooltip}"
+                                Opacity="{Binding MinimizeStateOpacity}" Foreground="{Binding MinimizeStateForeground}"
+                                Content="{Binding MinimizeStateText}"
+                                Command="{Binding ToggleMinimizeSettingCommand}"/>
+                    </Grid>
+
+                    <Grid Margin="0,0,0,6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="{DynamicResource SettingLanguage}" Foreground="#FFDDDDDD"
+                                   FontSize="12" VerticalAlignment="Center"/>
+                        <Button Grid.Column="1" Height="32" Padding="16,0" VerticalAlignment="Center"
+                                Background="#FF3E3E42" BorderBrush="#FF7C7C7C" BorderThickness="1"
+                                FontSize="13" Foreground="White"
+                                ToolTip="{DynamicResource ToggleSettingTooltip}"
+                                Content="{Binding LanguageStateText}"
+                                Command="{Binding CycleLanguageSettingCommand}"/>
+                    </Grid>
+
+                    <TextBlock Text="{DynamicResource SettingsHint}" Foreground="#FF8A8A8A" FontSize="10"
+                               TextWrapping="Wrap" Margin="0,2,0,0"/>
+                </StackPanel>
+            </StackPanel>
+
+            <!-- 右下リサイズグリップ（視覚的な目印・入力透過） -->
+            <Canvas Grid.Row="3" Width="12" Height="12" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                    Margin="0,0,3,3" IsHitTestVisible="False" Opacity="0.45">
+                <Line X1="10" Y1="2" X2="2" Y2="10" Stroke="#FFBBBBBB" StrokeThickness="1.2"/>
+                <Line X1="10" Y1="6" X2="6" Y2="10" Stroke="#FFBBBBBB" StrokeThickness="1.2"/>
+            </Canvas>
+
+            </Grid>
+        </Border>
+
+        <!-- 8方向透明リサイズハンドル（ScaleTransform の外側で常に等倍判定） -->
+        <Thumb Tag="Left" Width="6" HorizontalAlignment="Left" Margin="0,10,0,10" Cursor="SizeWE"
+               Template="{StaticResource ResizeThumbTemplate}"
+               DragDelta="ResizeThumb_DragDelta" DragCompleted="ResizeThumb_DragCompleted"/>
+        <Thumb Tag="Right" Width="6" HorizontalAlignment="Right" Margin="0,10,0,10" Cursor="SizeWE"
+               Template="{StaticResource ResizeThumbTemplate}"
+               DragDelta="ResizeThumb_DragDelta" DragCompleted="ResizeThumb_DragCompleted"/>
+        <Thumb Tag="Top" Height="5" VerticalAlignment="Top" Margin="10,0,10,0" Cursor="SizeNS"
+               Template="{StaticResource ResizeThumbTemplate}"
+               DragDelta="ResizeThumb_DragDelta" DragCompleted="ResizeThumb_DragCompleted"/>
+        <Thumb Tag="Bottom" Height="6" VerticalAlignment="Bottom" Margin="10,0,10,0" Cursor="SizeNS"
+               Template="{StaticResource ResizeThumbTemplate}"
+               DragDelta="ResizeThumb_DragDelta" DragCompleted="ResizeThumb_DragCompleted"/>
+        <Thumb Tag="TopLeft" Width="10" Height="10" HorizontalAlignment="Left" VerticalAlignment="Top" Cursor="SizeNWSE"
+               Template="{StaticResource ResizeThumbTemplate}"
+               DragDelta="ResizeThumb_DragDelta" DragCompleted="ResizeThumb_DragCompleted"/>
+        <Thumb Tag="TopRight" Width="8" Height="8" HorizontalAlignment="Right" VerticalAlignment="Top" Cursor="SizeNESW"
+               Template="{StaticResource ResizeThumbTemplate}"
+               DragDelta="ResizeThumb_DragDelta" DragCompleted="ResizeThumb_DragCompleted"/>
+        <Thumb Tag="BottomLeft" Width="12" Height="12" HorizontalAlignment="Left" VerticalAlignment="Bottom" Cursor="SizeNESW"
+               Template="{StaticResource ResizeThumbTemplate}"
+               DragDelta="ResizeThumb_DragDelta" DragCompleted="ResizeThumb_DragCompleted"/>
+        <Thumb Tag="BottomRight" Width="14" Height="14" HorizontalAlignment="Right" VerticalAlignment="Bottom" Cursor="SizeNWSE"
+               Template="{StaticResource ResizeThumbTemplate}"
+               DragDelta="ResizeThumb_DragDelta" DragCompleted="ResizeThumb_DragCompleted"/>
+    </Grid>
+</Window>

@@ -1,0 +1,901 @@
+<Window x:Class="PiP_Tool.Views.RecordingSettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="{DynamicResource RecSetWindowTitle}"
+        Width="620" MaxHeight="790" SizeToContent="Height"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        Topmost="True"
+        FontFamily="Yu Gothic UI, Meiryo UI, Segoe UI">
+
+    <Window.Resources>
+        <!-- カラーパレット（モダン・ダーク・スレート） -->
+        <SolidColorBrush x:Key="SurfaceBg" Color="#FF181A20"/>
+        <SolidColorBrush x:Key="HeaderBg" Color="#FF1F222A"/>
+        <SolidColorBrush x:Key="CardBg" Color="#FF20232B"/>
+        <SolidColorBrush x:Key="CardBorder" Color="#FF2E323E"/>
+        <SolidColorBrush x:Key="InputBg" Color="#FF14161B"/>
+        <SolidColorBrush x:Key="InputHoverBg" Color="#FF191C23"/>
+        <SolidColorBrush x:Key="InputBorder" Color="#FF323746"/>
+        <SolidColorBrush x:Key="InputHoverBorder" Color="#FF4E576E"/>
+        <SolidColorBrush x:Key="AccentBlue" Color="#FF3B9EFF"/>
+        <SolidColorBrush x:Key="PrimaryBtnBg" Color="#FF0078D4"/>
+        <SolidColorBrush x:Key="PrimaryBtnHover" Color="#FF1888E0"/>
+        <SolidColorBrush x:Key="PrimaryBtnPressed" Color="#FF0067B8"/>
+        <SolidColorBrush x:Key="TextPrimary" Color="#FFF2F4F8"/>
+        <SolidColorBrush x:Key="TextSecondary" Color="#FFC4C9D4"/>
+        <SolidColorBrush x:Key="TextMuted" Color="#FF8B92A3"/>
+
+        <!-- セカンダリボタン -->
+        <Style TargetType="{x:Type Button}">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
+            <Setter Property="Background" Value="#FF282C36"/>
+            <Setter Property="BorderBrush" Value="#FF3C4252"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="12,5"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type Button}">
+                        <Border x:Name="Chrome"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="6"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Chrome" Property="Background" Value="#FF323746"/>
+                                <Setter TargetName="Chrome" Property="BorderBrush" Value="#FF525A70"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Chrome" Property="Background" Value="#FF232730"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Chrome" Property="Opacity" Value="0.45"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- プライマリボタン（保存） -->
+        <Style x:Key="PrimaryButtonStyle" TargetType="{x:Type Button}">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Background" Value="{StaticResource PrimaryBtnBg}"/>
+            <Setter Property="BorderBrush" Value="#FF2B90E8"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="22,0"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type Button}">
+                        <Border x:Name="Chrome"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="6"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Chrome" Property="Background" Value="{StaticResource PrimaryBtnHover}"/>
+                                <Setter TargetName="Chrome" Property="BorderBrush" Value="#FF52A8F5"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Chrome" Property="Background" Value="{StaticResource PrimaryBtnPressed}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- 閉じるボタン -->
+        <Style x:Key="CloseButtonStyle" TargetType="{x:Type Button}">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Foreground" Value="#FFB8BECB"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type Button}">
+                        <Border x:Name="Chrome" Background="{TemplateBinding Background}" CornerRadius="6">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Chrome" Property="Background" Value="#FFE04343"/>
+                                <Setter Property="Foreground" Value="White"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Chrome" Property="Background" Value="#FFC23333"/>
+                                <Setter Property="Foreground" Value="White"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- モダン・ダーク TextBox -->
+        <Style TargetType="{x:Type TextBox}">
+            <Setter Property="Background" Value="{StaticResource InputBg}"/>
+            <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
+            <Setter Property="CaretBrush" Value="{StaticResource AccentBlue}"/>
+            <Setter Property="SelectionBrush" Value="#FF264F78"/>
+            <Setter Property="BorderBrush" Value="{StaticResource InputBorder}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Height" Value="34"/>
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="Padding" Value="10,0"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type TextBox}">
+                        <Border x:Name="RootBorder"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="6"
+                                SnapsToDevicePixels="True">
+                            <ScrollViewer x:Name="PART_ContentHost"
+                                          Margin="{TemplateBinding Padding}"
+                                          VerticalAlignment="Center"
+                                          Focusable="False"
+                                          HorizontalScrollBarVisibility="Hidden"
+                                          VerticalScrollBarVisibility="Hidden"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="RootBorder" Property="Background" Value="{StaticResource InputHoverBg}"/>
+                                <Setter TargetName="RootBorder" Property="BorderBrush" Value="{StaticResource InputHoverBorder}"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="RootBorder" Property="Background" Value="{StaticResource InputHoverBg}"/>
+                                <Setter TargetName="RootBorder" Property="BorderBrush" Value="{StaticResource AccentBlue}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="RootBorder" Property="Opacity" Value="0.45"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- モダン・ダーク ComboBoxItem（ホバー時の不自然な灰色化を完全解消） -->
+        <Style TargetType="{x:Type ComboBoxItem}">
+            <Setter Property="SnapsToDevicePixels" Value="True"/>
+            <Setter Property="OverridesDefaultStyle" Value="True"/>
+            <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Padding" Value="10,8"/>
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type ComboBoxItem}">
+                        <Border x:Name="ItemBorder"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="5"
+                                Margin="2,1"
+                                Padding="{TemplateBinding Padding}"
+                                SnapsToDevicePixels="True">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Border x:Name="SelectedPill"
+                                        Grid.Column="0"
+                                        Width="3" Height="14"
+                                        CornerRadius="1.5"
+                                        Margin="0,0,8,0"
+                                        Background="{StaticResource AccentBlue}"
+                                        Visibility="Collapsed"/>
+                                <ContentPresenter Grid.Column="1" VerticalAlignment="Center"/>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsHighlighted" Value="True">
+                                <Setter TargetName="ItemBorder" Property="Background" Value="#FF2A3040"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="ItemBorder" Property="Background" Value="#FF1E324A"/>
+                                <Setter TargetName="SelectedPill" Property="Visibility" Value="Visible"/>
+                                <Setter Property="Foreground" Value="White"/>
+                            </Trigger>
+                            <MultiTrigger>
+                                <MultiTrigger.Conditions>
+                                    <Condition Property="IsSelected" Value="True"/>
+                                    <Condition Property="IsHighlighted" Value="True"/>
+                                </MultiTrigger.Conditions>
+                                <Setter TargetName="ItemBorder" Property="Background" Value="#FF254160"/>
+                            </MultiTrigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- モダン・ダーク ComboBox（角丸・上品なホバー・影付きダークポップアップ） -->
+        <Style TargetType="{x:Type ComboBox}">
+            <Setter Property="SnapsToDevicePixels" Value="True"/>
+            <Setter Property="OverridesDefaultStyle" Value="True"/>
+            <Setter Property="Height" Value="34"/>
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
+            <Setter Property="Background" Value="{StaticResource InputBg}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource InputBorder}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/>
+            <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type ComboBox}">
+                        <Grid x:Name="MainGrid" SnapsToDevicePixels="True">
+                            <ToggleButton x:Name="ToggleButton"
+                                          Focusable="False"
+                                          ClickMode="Press"
+                                          IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+                                <ToggleButton.Template>
+                                    <ControlTemplate TargetType="{x:Type ToggleButton}">
+                                        <Border x:Name="ComboBorder"
+                                                Background="{StaticResource InputBg}"
+                                                BorderBrush="{StaticResource InputBorder}"
+                                                BorderThickness="1"
+                                                CornerRadius="6"
+                                                SnapsToDevicePixels="True">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="30"/>
+                                                </Grid.ColumnDefinitions>
+                                                <Path x:Name="Chevron"
+                                                      Grid.Column="1"
+                                                      Data="M 0 0 L 4.5 4.5 L 9 0"
+                                                      Stroke="#FF9DA5B8"
+                                                      StrokeThickness="1.5"
+                                                      StrokeStartLineCap="Round"
+                                                      StrokeEndLineCap="Round"
+                                                      StrokeLineJoin="Round"
+                                                      HorizontalAlignment="Center"
+                                                      VerticalAlignment="Center"/>
+                                            </Grid>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="ComboBorder" Property="Background" Value="{StaticResource InputHoverBg}"/>
+                                                <Setter TargetName="ComboBorder" Property="BorderBrush" Value="{StaticResource InputHoverBorder}"/>
+                                                <Setter TargetName="Chevron" Property="Stroke" Value="#FFD8DEE9"/>
+                                            </Trigger>
+                                            <Trigger Property="IsChecked" Value="True">
+                                                <Setter TargetName="ComboBorder" Property="Background" Value="{StaticResource InputHoverBg}"/>
+                                                <Setter TargetName="ComboBorder" Property="BorderBrush" Value="{StaticResource AccentBlue}"/>
+                                                <Setter TargetName="Chevron" Property="Stroke" Value="{StaticResource AccentBlue}"/>
+                                            </Trigger>
+                                            <Trigger Property="IsEnabled" Value="False">
+                                                <Setter TargetName="ComboBorder" Property="Opacity" Value="0.45"/>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </ToggleButton.Template>
+                            </ToggleButton>
+
+                            <ContentPresenter x:Name="ContentSite"
+                                              IsHitTestVisible="False"
+                                              Content="{TemplateBinding SelectionBoxItem}"
+                                              ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                              ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}"
+                                              Margin="11,0,30,0"
+                                              VerticalAlignment="Center"
+                                              HorizontalAlignment="Left"/>
+
+                            <Popup x:Name="PART_Popup"
+                                   AllowsTransparency="True"
+                                   Placement="Bottom"
+                                   VerticalOffset="4"
+                                   IsOpen="{TemplateBinding IsDropDownOpen}"
+                                   Focusable="False"
+                                   PopupAnimation="Fade">
+                                <Border x:Name="DropDownBorder"
+                                        MinWidth="{TemplateBinding ActualWidth}"
+                                        MaxHeight="280"
+                                        Background="#FF1B1E26"
+                                        BorderBrush="#FF3A4052"
+                                        BorderThickness="1"
+                                        CornerRadius="8"
+                                        Padding="4"
+                                        Margin="0,0,8,10">
+                                    <Border.Effect>
+                                        <DropShadowEffect BlurRadius="16" ShadowDepth="4" Opacity="0.55" Color="Black"/>
+                                    </Border.Effect>
+                                    <ScrollViewer SnapsToDevicePixels="True" VerticalScrollBarVisibility="Auto">
+                                        <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/>
+                                    </ScrollViewer>
+                                </Border>
+                            </Popup>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="ContentSite" Property="Opacity" Value="0.45"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- モダン・ダーク CheckBox -->
+        <Style TargetType="{x:Type CheckBox}">
+            <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type CheckBox}">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Background="Transparent">
+                            <Border x:Name="Box"
+                                    Width="18" Height="18"
+                                    CornerRadius="4"
+                                    Background="{StaticResource InputBg}"
+                                    BorderBrush="#FF4A5266"
+                                    BorderThickness="1.2"
+                                    VerticalAlignment="Center">
+                                <Path x:Name="CheckMark"
+                                      Data="M 3.5 8.5 L 7 12 L 13.5 4.5"
+                                      Stroke="White"
+                                      StrokeThickness="2"
+                                      StrokeStartLineCap="Round"
+                                      StrokeEndLineCap="Round"
+                                      StrokeLineJoin="Round"
+                                      Visibility="Collapsed"/>
+                            </Border>
+                            <ContentPresenter Margin="8,0,0,0" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Box" Property="BorderBrush" Value="{StaticResource AccentBlue}"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Box" Property="Background" Value="{StaticResource PrimaryBtnBg}"/>
+                                <Setter TargetName="Box" Property="BorderBrush" Value="{StaticResource AccentBlue}"/>
+                                <Setter TargetName="CheckMark" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.45"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- スリム・ダーク ScrollBar -->
+        <Style TargetType="{x:Type ScrollBar}">
+            <Setter Property="Width" Value="8"/>
+            <Setter Property="MinWidth" Value="8"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type ScrollBar}">
+                        <Grid Background="Transparent" Margin="1,4,1,4">
+                            <Track x:Name="PART_Track" IsDirectionReversed="True">
+                                <Track.Thumb>
+                                    <Thumb>
+                                        <Thumb.Template>
+                                            <ControlTemplate TargetType="{x:Type Thumb}">
+                                                <Border x:Name="ThumbRect" Background="#FF3A4050" CornerRadius="3.5"/>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="ThumbRect" Property="Background" Value="#FF525A70"/>
+                                                    </Trigger>
+                                                    <Trigger Property="IsDragging" Value="True">
+                                                        <Setter TargetName="ThumbRect" Property="Background" Value="#FF6B7591"/>
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                    </Thumb>
+                                </Track.Thumb>
+                            </Track>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="FormLabelStyle" TargetType="{x:Type TextBlock}">
+            <Setter Property="Foreground" Value="{StaticResource TextSecondary}"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="HorizontalAlignment" Value="Right"/>
+            <Setter Property="Margin" Value="0,0,14,0"/>
+        </Style>
+    </Window.Resources>
+
+    <!-- 外枠（ドロップシャドウ付き角丸カード） -->
+    <Border Margin="10" CornerRadius="12" Background="{StaticResource SurfaceBg}"
+            BorderBrush="#FF323746" BorderThickness="1">
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="22" ShadowDepth="6" Opacity="0.6" Color="Black"/>
+        </Border.Effect>
+
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- タイトルバー -->
+            <Border Grid.Row="0" Background="{StaticResource HeaderBg}"
+                    BorderBrush="#FF2A2E3A" BorderThickness="0,0,0,1"
+                    CornerRadius="11,11,0,0" Padding="18,12"
+                    Cursor="SizeAll" MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+                <Grid>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" IsHitTestVisible="False">
+                        <Border Width="28" Height="28" CornerRadius="7" Background="#FF1C2E45"
+                                BorderBrush="#FF2C4D75" BorderThickness="1" Margin="0,0,11,0">
+                            <TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets" FontSize="14"
+                                       Foreground="{StaticResource AccentBlue}"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{DynamicResource RecSetHeaderTitle}" Foreground="{StaticResource TextPrimary}"
+                                       FontSize="14.5" FontWeight="SemiBold"/>
+                            <TextBlock Text="{DynamicResource RecSetHeaderSubtitle}"
+                                       Foreground="{StaticResource TextMuted}" FontSize="11"/>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <Button Width="32" Height="32" HorizontalAlignment="Right" VerticalAlignment="Center"
+                            Style="{StaticResource CloseButtonStyle}" Click="CancelButton_Click"
+                            FontFamily="Segoe MDL2 Assets" FontSize="11" Content="&#xE8BB;"
+                            ToolTip="{DynamicResource RecSetCloseTooltip}"/>
+                </Grid>
+            </Border>
+
+            <!-- スクロール可能な設定本体 -->
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" MaxHeight="610" Padding="18,14,14,10">
+                <StackPanel Margin="0,0,4,0">
+
+                    <!-- FFmpeg 検出ステータス -->
+                    <Border Background="{StaticResource CardBg}" BorderBrush="{StaticResource CardBorder}"
+                            BorderThickness="1" CornerRadius="8" Padding="14,11" Margin="0,0,0,14">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <Ellipse x:Name="FfmpegStatusDot" Grid.Column="0" Width="10" Height="10"
+                                     Fill="#FF3FB950" VerticalAlignment="Top" Margin="0,4,10,0"/>
+                            <StackPanel Grid.Column="1" Margin="0,0,12,0">
+                                <TextBlock x:Name="FfmpegStatusTitle" Text="{DynamicResource RecSetFfmpegChecking}"
+                                           Foreground="#FF58D66C" FontSize="12.5" FontWeight="SemiBold"/>
+                                <TextBlock x:Name="FfmpegPathText" Text=""
+                                           Foreground="{StaticResource TextSecondary}" FontSize="11"
+                                           TextTrimming="CharacterEllipsis" Margin="0,3,0,0"/>
+                                <TextBlock x:Name="EncodersText" Text=""
+                                           Foreground="{StaticResource TextMuted}" FontSize="11"
+                                           TextWrapping="Wrap" Margin="0,2,0,0"/>
+                            </StackPanel>
+                            <Button Grid.Column="2" Content="{DynamicResource RecSetBtnRedetect}" VerticalAlignment="Center"
+                                    Height="30" Padding="12,0" Click="RefreshFfmpegButton_Click"/>
+                        </Grid>
+                    </Border>
+
+                    <!-- セクション 1: 録画設定 -->
+                    <Border Background="{StaticResource CardBg}" BorderBrush="{StaticResource CardBorder}"
+                            BorderThickness="1" CornerRadius="8" Padding="16,14" Margin="0,0,0,14">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                                <Border Width="3" Height="15" CornerRadius="1.5"
+                                        Background="{StaticResource AccentBlue}" Margin="0,0,8,0"/>
+                                <TextBlock Text="{DynamicResource RecSetSecRecording}" Foreground="{StaticResource TextPrimary}"
+                                           FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                            </StackPanel>
+
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="166"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="10"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="10"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="10"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="10"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="10"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+
+                                <!-- 録画データの保存先 -->
+                                <TextBlock Grid.Row="0" Grid.Column="0" Text="{DynamicResource RecSetLblRecDir}" Style="{StaticResource FormLabelStyle}"/>
+                                <Grid Grid.Row="0" Grid.Column="1">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox x:Name="RecordingDirTextBox" Grid.Column="0"
+                                             ToolTip="{DynamicResource RecSetTipRecDir}"/>
+                                    <Button Grid.Column="1" Content="{DynamicResource RecSetBtnBrowse}" Margin="6,0,0,0" Height="34"
+                                            Click="BrowseRecordingDir_Click"/>
+                                    <Button Grid.Column="2" Content="{DynamicResource RecSetBtnOpen}" Margin="5,0,0,0" Height="34"
+                                            Click="OpenRecordingDir_Click"/>
+                                </Grid>
+
+                                <!-- スクリーンショット保存先 -->
+                                <TextBlock Grid.Row="2" Grid.Column="0" Text="{DynamicResource RecSetLblShotDir}" Style="{StaticResource FormLabelStyle}"/>
+                                <Grid Grid.Row="2" Grid.Column="1">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox x:Name="ScreenshotDirTextBox" Grid.Column="0"
+                                             ToolTip="{DynamicResource RecSetTipShotDir}"/>
+                                    <Button Grid.Column="1" Content="{DynamicResource RecSetBtnBrowse}" Margin="6,0,0,0" Height="34"
+                                            Click="BrowseScreenshotDir_Click"/>
+                                    <Button Grid.Column="2" Content="{DynamicResource RecSetBtnOpen}" Margin="5,0,0,0" Height="34"
+                                            Click="OpenScreenshotDir_Click"/>
+                                </Grid>
+
+                                <!-- 録画フォーマット -->
+                                <TextBlock Grid.Row="4" Grid.Column="0" Text="{DynamicResource RecSetLblFormat}" Style="{StaticResource FormLabelStyle}"/>
+                                <ComboBox x:Name="ContainerComboBox" Grid.Row="4" Grid.Column="1">
+                                    <ComboBoxItem Tag="mkv" Content="{DynamicResource RecSetFmtMkv}"/>
+                                    <ComboBoxItem Tag="mp4" Content="{DynamicResource RecSetFmtMp4}"/>
+                                </ComboBox>
+
+                                <!-- 映像エンコーダ -->
+                                <TextBlock Grid.Row="6" Grid.Column="0" Text="{DynamicResource RecSetLblEncoder}" Style="{StaticResource FormLabelStyle}"/>
+                                <ComboBox x:Name="EncoderComboBox" Grid.Row="6" Grid.Column="1">
+                                    <ComboBoxItem Tag="auto" Content="{DynamicResource RecSetEncAuto}"/>
+                                    <ComboBoxItem Tag="av1_nvenc" Content="NVIDIA NVENC AV1 (av1_nvenc)"/>
+                                    <ComboBoxItem Tag="hevc_nvenc" Content="NVIDIA NVENC HEVC (hevc_nvenc)"/>
+                                    <ComboBoxItem Tag="h264_nvenc" Content="NVIDIA NVENC H.264 (h264_nvenc)"/>
+                                    <ComboBoxItem Tag="libx264" Content="{DynamicResource RecSetEncLibx264}"/>
+                                </ComboBox>
+
+                                <!-- フレームレート -->
+                                <TextBlock Grid.Row="8" Grid.Column="0" Text="{DynamicResource RecSetLblFps}" Style="{StaticResource FormLabelStyle}"/>
+                                <ComboBox x:Name="FpsComboBox" Grid.Row="8" Grid.Column="1">
+                                    <ComboBoxItem Tag="60" Content="{DynamicResource RecSetFps60}"/>
+                                    <ComboBoxItem Tag="30" Content="{DynamicResource RecSetFps30}"/>
+                                    <ComboBoxItem Tag="24" Content="{DynamicResource RecSetFps24}"/>
+                                    <ComboBoxItem Tag="15" Content="{DynamicResource RecSetFps15}"/>
+                                </ComboBox>
+
+                                <!-- カスタム FFmpeg パス -->
+                                <TextBlock Grid.Row="10" Grid.Column="0" Text="{DynamicResource RecSetLblCustomFfmpeg}" Style="{StaticResource FormLabelStyle}"/>
+                                <Grid Grid.Row="10" Grid.Column="1">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox x:Name="FfmpegPathTextBox" Grid.Column="0"
+                                             ToolTip="{DynamicResource RecSetTipCustomFfmpeg}"/>
+                                    <Button Grid.Column="1" Content="{DynamicResource RecSetBtnBrowse}" Margin="6,0,0,0" Height="34"
+                                            Click="BrowseFfmpegPath_Click"/>
+                                    <Button Grid.Column="2" Content="{DynamicResource RecSetBtnClear}" Margin="5,0,0,0" Height="34"
+                                            Click="ClearFfmpegPath_Click"/>
+                                </Grid>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- セクション 2: 音声設定（出力デバイス選択・対象アプリのみ・マイク・マルチトラック） -->
+                    <Border Background="{StaticResource CardBg}" BorderBrush="{StaticResource CardBorder}"
+                            BorderThickness="1" CornerRadius="8" Padding="16,14" Margin="0,0,0,14">
+                        <StackPanel>
+                            <Grid Margin="0,0,0,12">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Border Width="3" Height="15" CornerRadius="1.5"
+                                            Background="{StaticResource AccentBlue}" Margin="0,0,8,0"/>
+                                    <TextBlock Text="{DynamicResource RecSetSecAudio}" Foreground="{StaticResource TextPrimary}"
+                                               FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                </StackPanel>
+                                <Button Content="{DynamicResource RecSetBtnReloadDevices}" HorizontalAlignment="Right"
+                                        Height="28" Padding="10,0" FontSize="11.5"
+                                        Click="RefreshAudioDevicesButton_Click"/>
+                            </Grid>
+
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="166"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="10"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="10"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="10"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="10"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="10"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="10"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="10"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+
+                                <!-- 音声録音 ON/OFF -->
+                                <CheckBox x:Name="RecordAudioCheckBox" Grid.Row="0" Grid.Column="1"
+                                          Content="{DynamicResource RecSetChkRecordAudio}"
+                                          Checked="AudioOption_Changed" Unchecked="AudioOption_Changed"/>
+
+                                <!-- システム音声ソース -->
+                                <TextBlock Grid.Row="2" Grid.Column="0" Text="{DynamicResource RecSetLblSysAudio}" Style="{StaticResource FormLabelStyle}"/>
+                                <ComboBox x:Name="AudioSystemSourceComboBox" Grid.Row="2" Grid.Column="1"
+                                          SelectionChanged="AudioSelection_Changed">
+                                    <ComboBoxItem Tag="app" Content="{DynamicResource RecSetSysAudioApp}"/>
+                                    <ComboBoxItem Tag="device" Content="{DynamicResource RecSetSysAudioDevice}"/>
+                                    <ComboBoxItem Tag="none" Content="{DynamicResource RecSetSysAudioNone}"/>
+                                </ComboBox>
+
+                                <!-- 出力デバイス選択 -->
+                                <TextBlock Grid.Row="4" Grid.Column="0" Text="{DynamicResource RecSetLblOutputDev}" Style="{StaticResource FormLabelStyle}"/>
+                                <StackPanel Grid.Row="4" Grid.Column="1">
+                                    <ComboBox x:Name="AudioOutputDeviceComboBox"/>
+                                    <TextBlock x:Name="AudioOutputHintText"
+                                               Text="{DynamicResource RecSetAudioHintApp}"
+                                               TextWrapping="Wrap"
+                                               Foreground="{StaticResource TextMuted}" FontSize="10.5" Margin="2,4,0,0"/>
+                                </StackPanel>
+
+                                <!-- マイク音声 ON/OFF -->
+                                <CheckBox x:Name="RecordMicCheckBox" Grid.Row="6" Grid.Column="1"
+                                          Content="{DynamicResource RecSetChkRecordMic}"
+                                          Checked="AudioOption_Changed" Unchecked="AudioOption_Changed"/>
+
+                                <!-- マイクデバイス選択 -->
+                                <TextBlock Grid.Row="8" Grid.Column="0" Text="{DynamicResource RecSetLblMicDev}" Style="{StaticResource FormLabelStyle}"/>
+                                <ComboBox x:Name="AudioMicDeviceComboBox" Grid.Row="8" Grid.Column="1"/>
+
+                                <!-- トラック構成 -->
+                                <TextBlock Grid.Row="10" Grid.Column="0" Text="{DynamicResource RecSetLblTrackMode}" Style="{StaticResource FormLabelStyle}"/>
+                                <ComboBox x:Name="AudioTrackModeComboBox" Grid.Row="10" Grid.Column="1">
+                                    <ComboBoxItem Tag="separate" Content="{DynamicResource RecSetTrackSeparate}"/>
+                                    <ComboBoxItem Tag="mix" Content="{DynamicResource RecSetTrackMix}"/>
+                                </ComboBox>
+
+                                <!-- 音声コーデック -->
+                                <TextBlock Grid.Row="12" Grid.Column="0" Text="{DynamicResource RecSetLblAudioCodec}" Style="{StaticResource FormLabelStyle}"/>
+                                <ComboBox x:Name="AudioCodecComboBox" Grid.Row="12" Grid.Column="1">
+                                    <ComboBoxItem Tag="aac" Content="{DynamicResource RecSetCodecAac}"/>
+                                    <ComboBoxItem Tag="opus" Content="{DynamicResource RecSetCodecOpus}"/>
+                                </ComboBox>
+
+                                <!-- 音声ビットレート -->
+                                <TextBlock Grid.Row="14" Grid.Column="0" Text="{DynamicResource RecSetLblAudioBitrate}" Style="{StaticResource FormLabelStyle}"/>
+                                <ComboBox x:Name="AudioBitrateComboBox" Grid.Row="14" Grid.Column="1">
+                                    <ComboBoxItem Tag="128" Content="128 kbps"/>
+                                    <ComboBoxItem Tag="192" Content="{DynamicResource RecSetBitrate192}"/>
+                                    <ComboBoxItem Tag="256" Content="{DynamicResource RecSetBitrate256}"/>
+                                    <ComboBoxItem Tag="320" Content="{DynamicResource RecSetBitrate320}"/>
+                                </ComboBox>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- セクション 3: エンコーダ設定 -->
+                    <Border Background="{StaticResource CardBg}" BorderBrush="{StaticResource CardBorder}"
+                            BorderThickness="1" CornerRadius="8" Padding="16,14" Margin="0,0,0,4">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                                <Border Width="3" Height="15" CornerRadius="1.5"
+                                        Background="{StaticResource AccentBlue}" Margin="0,0,8,0"/>
+                                <TextBlock Text="{DynamicResource RecSetSecEncoder}" Foreground="{StaticResource TextPrimary}"
+                                           FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                            </StackPanel>
+
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="166"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="10"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="10"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="10"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="10"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="10"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="10"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="10"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="10"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="10"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+
+                                <!-- レート制御 -->
+                                <TextBlock Grid.Row="0" Grid.Column="0" Text="{DynamicResource RecSetLblRateControl}" Style="{StaticResource FormLabelStyle}"/>
+                                <ComboBox x:Name="RateControlComboBox" Grid.Row="0" Grid.Column="1"
+                                          SelectionChanged="RateControlComboBox_SelectionChanged">
+                                    <ComboBoxItem Tag="cqp" Content="{DynamicResource RecSetRcCqp}"/>
+                                    <ComboBoxItem Tag="cq" Content="{DynamicResource RecSetRcCq}"/>
+                                    <ComboBoxItem Tag="cbr" Content="{DynamicResource RecSetRcCbr}"/>
+                                    <ComboBoxItem Tag="vbr" Content="{DynamicResource RecSetRcVbr}"/>
+                                </ComboBox>
+
+                                <!-- 定数QP (CQP) 行 -->
+                                <TextBlock x:Name="CqpLabel" Grid.Row="2" Grid.Column="0" Text="{DynamicResource RecSetRcCqp}"
+                                           Style="{StaticResource FormLabelStyle}"/>
+                                <Grid x:Name="CqpInputPanel" Grid.Row="2" Grid.Column="1">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="110"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox x:Name="CqpTextBox" Grid.Column="0"/>
+                                    <TextBlock Grid.Column="1" Text="{DynamicResource RecSetHintCqp}"
+                                               Foreground="{StaticResource TextMuted}" FontSize="11.5"
+                                               VerticalAlignment="Center" Margin="12,0,0,0"/>
+                                </Grid>
+
+                                <!-- ビットレート行 -->
+                                <TextBlock x:Name="BitrateLabel" Grid.Row="3" Grid.Column="0" Text="{DynamicResource RecSetLblBitrate}"
+                                           Style="{StaticResource FormLabelStyle}" Visibility="Collapsed"/>
+                                <Grid x:Name="BitrateInputPanel" Grid.Row="3" Grid.Column="1" Visibility="Collapsed">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="110"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox x:Name="BitrateTextBox" Grid.Column="0"/>
+                                    <TextBlock Grid.Column="1" Text="{DynamicResource RecSetHintBitrate}"
+                                               Foreground="{StaticResource TextMuted}" FontSize="11.5"
+                                               VerticalAlignment="Center" Margin="12,0,0,0"/>
+                                </Grid>
+
+                                <!-- 最大ビットレート行 -->
+                                <TextBlock x:Name="MaxBitrateLabel" Grid.Row="4" Grid.Column="0" Text="{DynamicResource RecSetLblMaxBitrate}"
+                                           Style="{StaticResource FormLabelStyle}" Margin="0,10,14,0" Visibility="Collapsed"/>
+                                <Grid x:Name="MaxBitrateInputPanel" Grid.Row="4" Grid.Column="1" Margin="0,10,0,0" Visibility="Collapsed">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="110"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox x:Name="MaxBitrateTextBox" Grid.Column="0"/>
+                                    <TextBlock Grid.Column="1" Text="{DynamicResource RecSetHintMaxBitrate}"
+                                               Foreground="{StaticResource TextMuted}" FontSize="11.5"
+                                               VerticalAlignment="Center" Margin="12,0,0,0"/>
+                                </Grid>
+
+                                <!-- キーフレーム間隔 -->
+                                <TextBlock Grid.Row="6" Grid.Column="0" Text="{DynamicResource RecSetLblKeyframe}"
+                                           Style="{StaticResource FormLabelStyle}"/>
+                                <Grid Grid.Row="6" Grid.Column="1">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="110"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox x:Name="KeyframeTextBox" Grid.Column="0"/>
+                                    <TextBlock Grid.Column="1" Text="{DynamicResource RecSetHintKeyframe}"
+                                               Foreground="{StaticResource TextMuted}" FontSize="11.5"
+                                               VerticalAlignment="Center" Margin="12,0,0,0"/>
+                                </Grid>
+
+                                <!-- プリセット -->
+                                <TextBlock Grid.Row="8" Grid.Column="0" Text="{DynamicResource RecSetLblPreset}" Style="{StaticResource FormLabelStyle}"/>
+                                <ComboBox x:Name="PresetComboBox" Grid.Row="8" Grid.Column="1">
+                                    <ComboBoxItem Tag="p1" Content="{DynamicResource RecSetPresetP1}"/>
+                                    <ComboBoxItem Tag="p2" Content="{DynamicResource RecSetPresetP2}"/>
+                                    <ComboBoxItem Tag="p3" Content="{DynamicResource RecSetPresetP3}"/>
+                                    <ComboBoxItem Tag="p4" Content="{DynamicResource RecSetPresetP4}"/>
+                                    <ComboBoxItem Tag="p5" Content="{DynamicResource RecSetPresetP5}"/>
+                                    <ComboBoxItem Tag="p6" Content="{DynamicResource RecSetPresetP6}"/>
+                                    <ComboBoxItem Tag="p7" Content="{DynamicResource RecSetPresetP7}"/>
+                                </ComboBox>
+
+                                <!-- チューニング -->
+                                <TextBlock Grid.Row="10" Grid.Column="0" Text="{DynamicResource RecSetLblTuning}" Style="{StaticResource FormLabelStyle}"/>
+                                <ComboBox x:Name="TuningComboBox" Grid.Row="10" Grid.Column="1">
+                                    <ComboBoxItem Tag="hq" Content="{DynamicResource RecSetTuningHq}"/>
+                                    <ComboBoxItem Tag="ll" Content="{DynamicResource RecSetTuningLl}"/>
+                                    <ComboBoxItem Tag="ull" Content="{DynamicResource RecSetTuningUll}"/>
+                                </ComboBox>
+
+                                <!-- マルチパスモード -->
+                                <TextBlock Grid.Row="12" Grid.Column="0" Text="{DynamicResource RecSetLblMultipass}" Style="{StaticResource FormLabelStyle}"/>
+                                <ComboBox x:Name="MultipassComboBox" Grid.Row="12" Grid.Column="1">
+                                    <ComboBoxItem Tag="disabled" Content="{DynamicResource RecSetMpDisabled}"/>
+                                    <ComboBoxItem Tag="qres" Content="{DynamicResource RecSetMpQres}"/>
+                                    <ComboBoxItem Tag="fullres" Content="{DynamicResource RecSetMpFullres}"/>
+                                </ComboBox>
+
+                                <!-- プロファイル -->
+                                <TextBlock Grid.Row="14" Grid.Column="0" Text="{DynamicResource RecSetLblProfile}" Style="{StaticResource FormLabelStyle}"/>
+                                <ComboBox x:Name="ProfileComboBox" Grid.Row="14" Grid.Column="1">
+                                    <ComboBoxItem Tag="main" Content="main"/>
+                                    <ComboBoxItem Tag="high" Content="{DynamicResource RecSetProfHigh}"/>
+                                    <ComboBoxItem Tag="main10" Content="{DynamicResource RecSetProfMain10}"/>
+                                    <ComboBoxItem Tag="auto" Content="{DynamicResource RecSetProfAuto}"/>
+                                </ComboBox>
+
+                                <!-- Look-ahead / 適応量子化 -->
+                                <StackPanel Grid.Row="16" Grid.Column="1" Orientation="Horizontal" Margin="0,2,0,2">
+                                    <CheckBox x:Name="LookaheadCheckBox" Content="Look-ahead" Margin="0,0,22,0"/>
+                                    <CheckBox x:Name="AqCheckBox" Content="{DynamicResource RecSetChkAq}"/>
+                                </StackPanel>
+
+                                <!-- Bフレーム -->
+                                <TextBlock Grid.Row="18" Grid.Column="0" Text="{DynamicResource RecSetLblBFrames}" Style="{StaticResource FormLabelStyle}"/>
+                                <Grid Grid.Row="18" Grid.Column="1">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="110"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox x:Name="BFramesTextBox" Grid.Column="0"/>
+                                    <TextBlock Grid.Column="1" Text="{DynamicResource RecSetHintBFrames}"
+                                               Foreground="{StaticResource TextMuted}" FontSize="11.5"
+                                               VerticalAlignment="Center" Margin="12,0,0,0"/>
+                                </Grid>
+
+                                <!-- カスタムエンコーダオプション -->
+                                <TextBlock Grid.Row="20" Grid.Column="0" Text="{DynamicResource RecSetLblCustomOpts}"
+                                           Style="{StaticResource FormLabelStyle}"/>
+                                <TextBox x:Name="CustomOptionsTextBox" Grid.Row="20" Grid.Column="1"
+                                         ToolTip="{DynamicResource RecSetTipCustomOpts}"/>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- フッターバー -->
+            <Border Grid.Row="2" Background="{StaticResource HeaderBg}"
+                    BorderBrush="#FF2A2E3A" BorderThickness="0,1,0,0"
+                    CornerRadius="0,0,11,11" Padding="18,12">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Content="{DynamicResource RecSetBtnCancel}" Height="36" Padding="18,0" FontSize="13"
+                            Click="CancelButton_Click"/>
+                    <Button Content="{DynamicResource RecSetBtnSave}" Height="36" Margin="10,0,0,0"
+                            Style="{StaticResource PrimaryButtonStyle}"
+                            Click="SaveButton_Click"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Border>
+</Window>

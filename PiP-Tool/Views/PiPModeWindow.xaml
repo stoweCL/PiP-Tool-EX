@@ -1,0 +1,205 @@
+﻿<Window x:Class="PiP_Tool.Views.PiPModeWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:viewModels="clr-namespace:PiP_Tool.ViewModels"
+        xmlns:i="http://schemas.microsoft.com/expression/2010/interactivity"
+        xmlns:command="http://www.galasoft.ch/mvvmlight"
+        mc:Ignorable="d"
+        Title="{Binding Title, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}"
+        ResizeMode="NoResize"
+        AllowsTransparency="True"
+        MinHeight="{Binding MinHeight, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}"
+        MinWidth="{Binding MinWidth, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}"
+        Height="{Binding Height, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}" 
+        Width="{Binding Width, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}"
+        Top="{Binding Top, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}" 
+        Left="{Binding Left, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}"
+        WindowStyle="None" 
+        x:Name="Window"
+        Topmost="{Binding IsTopmostEnabled}"
+        WindowStartupLocation="Manual">
+
+    <Window.DataContext>
+        <viewModels:PiPModeViewModel/>
+    </Window.DataContext>
+
+    <Window.Resources>
+        <!-- invisible but hit-testable template for the resize / crop thumbs -->
+        <ControlTemplate x:Key="TransparentThumbTemplate" TargetType="{x:Type Thumb}">
+            <Rectangle Fill="Transparent"/>
+        </ControlTemplate>
+    </Window.Resources>
+
+    <!-- right-click menu: the complete top-bar operation set, usable even
+         while the bar is hidden. The menu lives in its own popup namescope,
+         so XAML bindings across that boundary do not resolve reliably (the
+         maximize header used to come up blank): the dynamic parts - the four
+         checkmarks and the maximize / restore header - are assigned from the
+         code-behind right before the menu opens instead (see
+         SyncContextMenuState, hooked to OnMouseRightButtonDown). The header
+         keeps a static default so the item is never blank -->
+    <Window.ContextMenu>
+        <ContextMenu>
+            <!-- スクリーンショット・録画操作 -->
+            <MenuItem x:Name="MenuScreenshotItem"
+                      Header="{DynamicResource MenuTakeScreenshot}" Click="MenuScreenshotItem_Click"/>
+            <MenuItem x:Name="MenuRecordItem"
+                      Header="{DynamicResource MenuStartRecording}" Click="MenuRecordItem_Click"/>
+            <MenuItem x:Name="MenuOpenRecordingFolderItem"
+                      Header="{DynamicResource MenuOpenRecordingFolder}" Click="MenuOpenRecordingFolderItem_Click"/>
+            <MenuItem x:Name="MenuOpenScreenshotFolderItem"
+                      Header="{DynamicResource MenuOpenScreenshotFolder}" Click="MenuOpenScreenshotFolderItem_Click"/>
+            <MenuItem x:Name="MenuRecordingSettingsItem"
+                      Header="{DynamicResource MenuRecordingSettings}" Click="MenuRecordingSettingsItem_Click"/>
+            <MenuItem x:Name="MenuShowRecordingBorderItem" IsCheckable="True"
+                      Header="{DynamicResource MenuShowRecordingBorder}" Click="MenuShowRecordingBorderItem_Click"/>
+            <Separator/>
+            <!-- Task 24.9 (bar removal): the three top-menu-bar mode items
+                 (hover-only / always-show / always-hide) are GONE - the bar
+                 itself no longer exists, so they had nothing left to control.
+                 The menu now starts with the topmost toggle. -->
+            <MenuItem x:Name="MenuTopmostItem" IsCheckable="True"
+                      Header="{DynamicResource MenuTopmostHeader}" Click="MenuTopmostItem_Click"/>
+            <Separator/>
+            <MenuItem x:Name="MenuMaximizeItem"
+                      Header="{DynamicResource MaximizeTooltip}"
+                      Click="MenuMaximizeItem_Click"/>
+            <MenuItem Header="{DynamicResource MinimizeTooltip}" Click="MenuMinimizeItem_Click"/>
+            <Separator/>
+            <MenuItem x:Name="MenuResetCropItem" Header="{DynamicResource ResetCrop}" Click="ResetCropMenuItem_Click"/>
+            <Separator/>
+            <MenuItem Header="{DynamicResource SelectNewWindowMenu}" Click="MenuSelectNewWindowItem_Click"/>
+            <MenuItem Header="{DynamicResource MenuHelpHeader}" Click="MenuHelpItem_Click"/>
+            <MenuItem Header="{DynamicResource CloseThisPip}" Click="MenuCloseItem_Click"/>
+        </ContextMenu>
+    </Window.ContextMenu>
+
+    <i:Interaction.Triggers>
+        <i:EventTrigger EventName="Loaded">
+            <command:EventToCommand Command="{Binding LoadedCommand}" PassEventArgsToCommand="True"/>
+        </i:EventTrigger>
+        <i:EventTrigger EventName="Closing">
+            <command:EventToCommand Command="{Binding ClosingCommand}"/>
+        </i:EventTrigger>
+        <i:EventTrigger EventName="SizeChanged">
+            <command:EventToCommand Command="{Binding SizeChangedCommand}" PassEventArgsToCommand="True" />
+        </i:EventTrigger>
+        <i:EventTrigger EventName="MouseEnter">
+            <command:EventToCommand Command="{Binding MouseEnterCommand}" PassEventArgsToCommand="True" />
+        </i:EventTrigger>
+        <i:EventTrigger EventName="MouseLeave">
+            <command:EventToCommand Command="{Binding MouseLeaveCommand}" PassEventArgsToCommand="True" />
+        </i:EventTrigger>
+        <i:EventTrigger EventName="DpiChanged">
+            <command:EventToCommand Command="{Binding DpiChangedCommand}" />
+        </i:EventTrigger>
+    </i:Interaction.Triggers>
+
+    <Window.Background>
+        <StaticResource ResourceKey="Background" />
+    </Window.Background>
+
+    <Grid VerticalAlignment="Stretch" HorizontalAlignment="Stretch">
+
+        <!-- desktop-region PiP BASE video (Task 24.7, base-only since Task
+             24.10): the frozen creation-desktop snapshot (FallbackComposer).
+             The LIVE layer on top of it is the recorded-window DWM
+             thumbnails DWM composites into this window (SyncVdThumbnails) -
+             the former PrintWindow overlay loop is gone (redundant +
+             UI-thread heavy). This layer NEVER shows the live monitor, so
+             switching virtual desktops / Task View / moving elsewhere can
+             never overwrite it with a foreign desktop. Bottom-anchored
+             with an explicit synced height instead of a top margin (Task
+             24.3). Rendered as a Rectangle + ImageBrush whose Viewbox is a
+             PURE SOURCE-RECT CROP (Build 62, replacing the Build 60 Fill +
+             Build 61 MatrixTransform pair that double-resampled through the
+             small slot box and distorted the icons on left / right crops):
+             the ImageBrush samples ONLY the current CroppedRegion rect of
+             the composer frame (ViewboxUnits=RelativeToBoundingBox - the
+             full frame 0,0,1,1 outside a crop drag) and maps it onto the
+             live video area in ONE resample - the same source-rect ->
+             dest-rect math as the DWM thumbnails' rcSource / rcDestination.
+             Stretch is DYNAMIC: Fill during a resize / crop drag (the
+             image covers the whole live video area, zero gray margin of
+             the Window.Background brush) and Uniform outside a drag (the
+             aspect-safe Task 24.4 projection that stays pixel-aligned with
+             the letterboxing thumbnails; the aspect ratio can never
+             visibly break in the resting state) -->
+        <Rectangle IsHitTestVisible="False"
+                   Visibility="{Binding DesktopCaptureVisibility}"
+                   VerticalAlignment="Bottom"
+                   Height="{Binding VideoAreaHeight}">
+            <Rectangle.Fill>
+                <ImageBrush ImageSource="{Binding DesktopFrame}"
+                            Viewbox="{Binding BaseViewbox}"
+                            ViewboxUnits="RelativeToBoundingBox"
+                            Stretch="{Binding BaseImageStretch}" />
+            </Rectangle.Fill>
+        </Rectangle>
+
+        <!-- Task 24.7: OBSOLETE - the former virtual-desktop fallback overlay.
+             The PrintWindow composite is no longer a separate layer drawn on
+             top of a frozen DXGI frame; it IS the only video source (the base
+             image above). This image is therefore permanently collapsed (its
+             FallbackOverlayVisibility binding returns Collapsed) and kept only
+             so the XAML layer structure is unchanged -->
+        <Image Stretch="Uniform"
+               IsHitTestVisible="False"
+               Source="{Binding FallbackOverlayFrame}"
+               Visibility="{Binding FallbackOverlayVisibility}"
+               VerticalAlignment="Bottom"
+               Height="{Binding VideoAreaHeight}" />
+
+        <!-- Task 24.9 (bar abolition): the top menu bar Grid used to live here -
+             the 30px strip with the hidden / pin / topmost / help / select-window /
+             minimize / maximize / close buttons. The bar is GONE by design: every
+             one of its operations is available from the right-click menu (above),
+             and the window is permanently 100% video - no bar strip ever grows
+             the window and squeezes the video below it -->
+        <!-- Resize / crop hit zones.
+             Drag = resize keeping the aspect ratio (opposite corner anchored).
+             Alt + drag = crop the displayed video region on the dragged side(s).
+             (The top bar used to sit above these in the layer order; with the
+             bar abolished the 8 thumbs are the only hit zones over the video.) -->
+        <Thumb x:Name="ThumbTop" Tag="Top" Template="{StaticResource TransparentThumbTemplate}"
+               Cursor="SizeNS" Height="8"
+               HorizontalAlignment="Stretch" VerticalAlignment="Top"/>
+        <Thumb x:Name="ThumbBottom" Tag="Bottom" Template="{StaticResource TransparentThumbTemplate}"
+               Cursor="SizeNS" Height="8"
+               HorizontalAlignment="Stretch" VerticalAlignment="Bottom"/>
+        <Thumb x:Name="ThumbLeft" Tag="Left" Template="{StaticResource TransparentThumbTemplate}"
+               Cursor="SizeWE" Width="8"
+               HorizontalAlignment="Left" VerticalAlignment="Stretch"/>
+        <Thumb x:Name="ThumbRight" Tag="Right" Template="{StaticResource TransparentThumbTemplate}"
+               Cursor="SizeWE" Width="8"
+               HorizontalAlignment="Right" VerticalAlignment="Stretch"/>
+        <Thumb x:Name="ThumbTopLeft" Tag="TopLeft" Template="{StaticResource TransparentThumbTemplate}"
+               Cursor="SizeNWSE" Width="16" Height="16"
+               HorizontalAlignment="Left" VerticalAlignment="Top"/>
+        <Thumb x:Name="ThumbTopRight" Tag="TopRight" Template="{StaticResource TransparentThumbTemplate}"
+               Cursor="SizeNESW" Width="16" Height="16"
+               HorizontalAlignment="Right" VerticalAlignment="Top"/>
+        <Thumb x:Name="ThumbBottomLeft" Tag="BottomLeft" Template="{StaticResource TransparentThumbTemplate}"
+               Cursor="SizeNESW" Width="16" Height="16"
+               HorizontalAlignment="Left" VerticalAlignment="Bottom"/>
+        <Thumb x:Name="ThumbBottomRight" Tag="BottomRight" Template="{StaticResource TransparentThumbTemplate}"
+               Cursor="SizeNWSE" Width="16" Height="16"
+               HorizontalAlignment="Right" VerticalAlignment="Bottom"/>
+
+        <!-- スクリーンショット撮影時の控えめな枠フラッシュ（操作透過） -->
+        <Border x:Name="ScreenshotFlashBorder"
+                IsHitTestVisible="False"
+                BorderBrush="#CCFFFFFF"
+                BorderThickness="3"
+                Opacity="0"/>
+
+        <!-- 録画中インジケータ（最前面・操作透過の極細赤枠 2px） -->
+        <Border x:Name="RecordingIndicatorBorder"
+                IsHitTestVisible="False"
+                BorderBrush="#FFE53935"
+                BorderThickness="2"
+                Visibility="{Binding RecordingIndicatorVisibility}"/>
+    </Grid>
+</Window>
