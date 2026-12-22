@@ -7,6 +7,15 @@
 Windows の画面やウィンドウの一部を、常に手前に小窓（ピクチャー・イン・ピクチャー）表示できるツールです。  
 [LionelJouin/PiP-Tool](https://github.com/LionelJouin/PiP-Tool) をベースに、画面領域の切り抜き・録画・スクショなどの機能を追加しています。
 
+### ダウンロード
+
+最新のビルド済みファイルは [Releases](https://github.com/stoweCL/PiP-Tool-EX/releases) からダウンロードできます。
+
+1. [Releases](https://github.com/stoweCL/PiP-Tool-EX/releases) ページから最新の `PiP-Tool-EX.zip` をダウンロードし、任意のフォルダに解凍します。
+2. 解凍したフォルダ内の `PiP-Tool-EX.exe` を起動します。
+
+※録画機能を使う場合は別途 `ffmpeg.exe` が必要です（詳しくは [動作環境](#動作環境) を参照してください）。
+
 ### できること
 
 - **ウィンドウや画面の一部を小窓表示**
@@ -56,6 +65,15 @@ Visual Studio で `PiP Tool.sln` を開き、NuGet パッケージを復元し�
 
 A Windows tool that pins any window or screen region on top in a small Picture-in-Picture (PiP) window.  
 Based on [LionelJouin/PiP-Tool](https://github.com/LionelJouin/PiP-Tool), with added region capture, recording, and screenshot features.
+
+### Download
+
+Prebuilt binaries are available on the [Releases](https://github.com/stoweCL/PiP-Tool-EX/releases) page.
+
+1. Download the latest `PiP-Tool-EX.zip` from [Releases](https://github.com/stoweCL/PiP-Tool-EX/releases) and extract it to a folder of your choice.
+2. Run `PiP-Tool-EX.exe` inside the extracted folder.
+
+*`ffmpeg.exe` is required only for recording and is not bundled (see [System Requirements](#system-requirements)).*
 
 ### Features
 
